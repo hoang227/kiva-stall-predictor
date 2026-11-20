@@ -4,12 +4,16 @@
 
 **Problem.** Kiva field partners pay borrowers *before* a loan is posted. When a loan is never fully funded ("stalls"), the partner absorbs the shortfall: 6.2% of field-partner loans from Jan 2014 to May 2017, $24.5M unraised. We predict, at posting time, which loans will stall, so Kiva can direct promotion to the loans most at risk.
 
+**All models are written from scratch** with numpy and pandas. No ML libraries (project rule).
+
+**Team members: start with [GUIDE.md](GUIDE.md).**
+
 ## Setup
 
 Requires Python 3.11 or newer.
 
 ```bash
-git clone <repo-url> && cd kiva-stall-predictor
+git clone https://github.com/hoang227/kiva-stall-predictor.git && cd kiva-stall-predictor
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
@@ -24,36 +28,13 @@ data/loan_themes_by_region.csv
 
 Data kept elsewhere? Set `KIVA_DATA_DIR=/path/to/folder` instead.
 
-**Check it works:**
+**Run:**
 
 ```bash
-python -m kit.evaluate                 # prints "evaluate.py self-check passed"
-jupyter notebook notebooks/            # open 00-baselines-logreg-hoang.ipynb, Run All (~1 min)
+python -m kit.evaluate                         # self-check: prints "evaluate.py self-check passed"
+jupyter nbconvert --execute --to notebook --inplace notebooks/baselines-hoang.ipynb   # ~15 s
+jupyter nbconvert --execute --to notebook --inplace notebooks/logreg-hoang.ipynb      # ~2 min
 ```
-
-## Add your model
-
-1. Run `git pull` to get the latest kit.
-2. Copy `notebooks/00-baselines-logreg-hoang.ipynb` to `notebooks/<model>-<yourname>.ipynb`.
-3. Replace section 3 with your model and its tuning grid. Set `NAME = "<model>-<yourname>"`.
-4. Run All. Your scores are saved to `results/<NAME>.json`. No `predict_proba` (e.g. `LinearSVC`)? Use `decision_function`: `score()` works with any risk score where higher = riskier.
-5. Commit **only your own notebook and your results file**. Push to `main`.
-
-Not comfortable with git? Send your notebook to Hoang and he will push it.
-
-### The rules (they make every result comparable)
-
-- **Same data.** Get data only from `load_splits()`. Do not re-clean it in your notebook.
-- **Same inputs.** Put `make_preprocessor()` first in your pipeline. Change only the model and its settings.
-- **Same split.** Tune on `val` only. Score on `test` once, at the end (section 4 of the template).
-- **Same scoring.** Use `score()` from `kit/evaluate.py`.
-- **New feature idea?** Try it in your own notebook as an "extra experiment". If it helps, tell Hoang. He moves it into the kit so everyone gets it.
-- **Before the final results table,** everyone re-runs their notebook on the final kit.
-- Only Hoang edits `kit/`. This keeps one version of the shared code.
-
-### Model ideas (pick any, or suggest your own; claim it in the group chat)
-
-Decision tree · random forest · LightGBM · XGBoost · CatBoost · Naive Bayes · linear SVM (`LinearSVC`; kernel SVMs and k-nearest-neighbours are too slow at 600k rows). No deep learning (project rule). Add any extra package to `requirements.txt` with its exact version.
 
 ## What the kit does
 
@@ -64,8 +45,9 @@ Decision tree · random forest · LightGBM · XGBoost · CatBoost · Naive Bayes
 | **Split (by time)** | train 2014–15 (345,630 loans, 6.5% stall) · val Jan–Jun 2016 (93,172, 6.6%) · test Jul 2016 – May 2017 (193,746, 5.5%). |
 | **Inputs** | log loan amount, term, number of borrowers, female share, paid-before-posting flag, partner's regional poverty score (MPI), sector, activity, country, repayment interval, field partner, posting month. |
 | **Never used (leakage)** | `funded_amount`, `funded_time`, `lender_count`, `tags`: they are filled in or change after posting. |
-| **Poverty (MPI)** | Average MPI of the regions each field partner lends in (`loan_themes_by_region.csv` → `kiva_mpi_region_locations.csv`). An area average, not the borrower's own. Missing for ~15% of loans: filled with the median plus a "was missing" column. |
-| **Metrics** | PR-AUC (main), precision, recall, F1 at the best-F1 cut-off chosen on val, accuracy, and daily top-k precision/recall (k = 20, 50): of the k riskiest loans posted each day, how many stall. |
+| **Poverty (MPI)** | Average MPI of the regions each field partner lends in (`loan_themes_by_region.csv` → `kiva_mpi_region_locations.csv`). An area average, not the borrower's own. Missing for ~15% of loans. |
+| **Encoding** | Learned on train only. Numbers: median fill + "was missing" flag, then scaled to mean 0 / sd 1. Categories: one-hot; values seen fewer than 300 times in train share an `other` column. 321 columns, float32. |
+| **Metrics** | PR-AUC (main), precision, recall, F1 at the best-F1 cut-off chosen on val, accuracy, and daily top-k precision/recall (k = 20, 50). Implemented in numpy; checked against scikit-learn's values during development. |
 | **Seed** | `SEED = 42` in `kit/data.py`. |
 
 ## Pipeline
@@ -77,8 +59,8 @@ flowchart LR
   C --> E[features + target]
   D --> E
   E --> F[time split<br/>train / val / test]
-  F --> G[make_preprocessor<br/>impute, scale, one-hot]
-  G --> H[model<br/>one per member]
+  F --> G[encode<br/>fill, scale, one-hot<br/>learned on train]
+  G --> H[model from scratch<br/>one per member]
   H --> I[score on val<br/>tune]
   I --> J[refit on train+val<br/>score on test once]
   J --> K[results/*.json<br/>comparison table]
@@ -90,17 +72,18 @@ flowchart LR
 |---|---|---|---|---|---|
 | Always funded | 0.055 | 0 | 0 | 0 | 0.025 |
 | Country × sector stall rate | 0.133 | 0.157 | 0.330 | 0.213 | 0.177 |
-| Logistic regression (C=1, balanced) | **0.347** | 0.286 | 0.645 | 0.396 | 0.381 |
+| Logistic regression (Newton's method, λ=1e-5, balanced) | **0.338** | 0.285 | 0.631 | 0.392 | 0.371 |
 
-Recreate: run `notebooks/00-baselines-logreg-hoang.ipynb`. Full table: `from kit.evaluate import results_table; results_table("test")`.
+Recreate: run the two notebooks above. Full table: `from kit.evaluate import results_table; results_table("test")`.
 
 ## Layout
 
 ```
-kit/data.py        load, clean, features, split, preprocessor   (shared; Hoang edits)
-kit/evaluate.py    score(), save_result(), results_table()      (shared; Hoang edits)
-notebooks/         one notebook per model per member
+kit/data.py        load, clean, encode, split            (shared; Hoang edits)
+kit/evaluate.py    score(), save_result(), results_table() (shared; Hoang edits)
+notebooks/         TEMPLATE.ipynb + one notebook per model per member
 results/           one JSON per model + figures
+GUIDE.md           how team members use the kit
 data/              raw CSVs (git-ignored)
 ```
 
@@ -110,4 +93,4 @@ Shribhakti S Vibhuti · Srikrishna Vaman · Bhuvin Sai · Swaminathan Niharica �
 
 | Member | Contribution |
 |---|---|
-| Nguyen Minh Hoang | Topic and proposal; shared kit (data cleaning, features, split, evaluation); baselines; logistic regression; pipeline diagram |
+| Nguyen Minh Hoang | Topic and proposal; shared kit (data cleaning, encoding, split, evaluation); baselines; logistic regression; pipeline diagram; team guide |
