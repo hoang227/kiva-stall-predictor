@@ -1,0 +1,30 @@
+{
+  "name": "baseline-always-funded",
+  "params": {},
+  "val": {
+    "pr_auc": 0.0656,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.9344,
+    "threshold": 1.0,
+    "stall_rate": 0.0656,
+    "top20_precision": 0.0321,
+    "top20_recall": 0.0531,
+    "top50_precision": 0.0316,
+    "top50_recall": 0.1219
+  },
+  "test": {
+    "pr_auc": 0.0554,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.9446,
+    "threshold": 1.0,
+    "stall_rate": 0.0554,
+    "top20_precision": 0.0252,
+    "top20_recall": 0.0426,
+    "top50_precision": 0.0306,
+    "top50_recall": 0.1153
+  }
+}
