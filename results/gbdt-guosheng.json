@@ -1,0 +1,59 @@
+{
+  "name": "gbdt-guosheng",
+  "params": {
+    "model": "NumPy histogram Newton GBDT",
+    "tree_params": {
+      "n_estimators": 975,
+      "learning_rate": 0.05,
+      "max_leaves": 3,
+      "max_depth": 2,
+      "min_samples_leaf": 150,
+      "min_child_weight": 10,
+      "l2": 30,
+      "max_bins": 128,
+      "subsample": 0.85,
+      "positive_weight": 30,
+      "categorical_splits": "ordered",
+      "cat_smooth": 100,
+      "feature_fraction": 0.8,
+      "seed": 42
+    },
+    "validation_round_selection": {
+      "max_rounds": 2000,
+      "evaluate_every": 25,
+      "patience": 150,
+      "metric": "average precision",
+      "minimum_improvement": 1e-06
+    },
+    "feature_mode": "shared_321_columns",
+    "final_training_rows": 438802,
+    "selection_note": "Retrospectively retained from recorded GBDT variants.",
+    "test_status": "historically reused benchmark; not an untouched holdout"
+  },
+  "val": {
+    "pr_auc": 0.4178,
+    "precision": 0.3834,
+    "recall": 0.5468,
+    "f1": 0.4508,
+    "accuracy": 0.9126,
+    "threshold": 0.8024,
+    "stall_rate": 0.0656,
+    "top20_precision": 0.3904,
+    "top20_recall": 0.4303,
+    "top50_precision": 0.2936,
+    "top50_recall": 0.6364
+  },
+  "test": {
+    "pr_auc": 0.3686,
+    "precision": 0.3066,
+    "recall": 0.6123,
+    "f1": 0.4086,
+    "accuracy": 0.9018,
+    "threshold": 0.8024,
+    "stall_rate": 0.0554,
+    "top20_precision": 0.3968,
+    "top20_recall": 0.4182,
+    "top50_precision": 0.2914,
+    "top50_recall": 0.6239
+  }
+}
