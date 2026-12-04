@@ -1,0 +1,39 @@
+{
+  "name": "knn-krishna",
+  "params": {
+    "k": 200,
+    "weights": {
+      "log_loan_amount": 4.0,
+      "partner_id": 0.0,
+      "mpi": 0.0,
+      "repayment_interval": 0.0,
+      "paid_before_posting": 0.0
+    }
+  },
+  "val": {
+    "pr_auc": 0.3224,
+    "precision": 0.313,
+    "recall": 0.5,
+    "f1": 0.385,
+    "accuracy": 0.8952,
+    "threshold": 0.17,
+    "stall_rate": 0.0656,
+    "top20_precision": 0.3533,
+    "top20_recall": 0.3908,
+    "top50_precision": 0.2661,
+    "top50_recall": 0.5935
+  },
+  "test": {
+    "pr_auc": 0.3007,
+    "precision": 0.284,
+    "recall": 0.5068,
+    "f1": 0.3641,
+    "accuracy": 0.9019,
+    "threshold": 0.17,
+    "stall_rate": 0.0554,
+    "top20_precision": 0.3505,
+    "top20_recall": 0.369,
+    "top50_precision": 0.2663,
+    "top50_recall": 0.5744
+  }
+}
