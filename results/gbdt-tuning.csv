@@ -1,0 +1,8 @@
+setting,trees,train_pr_auc,val_pr_auc,minutes,gap,verdict
+baseline (Guo Sheng),975,0.4522,0.4178,1.2,0.0344,baseline
+deeper trees (depth 3),600,0.4636,0.4137,0.9,0.0499,worse (overfits)
+stalled weight 15,850,0.4522,0.4184,1.1,0.0338,same as baseline
+stalled weight 50,975,0.4494,0.4144,1.2,0.035,worse (underfits)
+less regularisation (l2 10),900,0.4501,0.416,1.1,0.0341,same as baseline
+more regularisation (l2 60),1150,0.4557,0.4175,1.4,0.0382,same as baseline
+smaller leaves (50 loans),975,0.4522,0.4178,1.2,0.0344,same as baseline

@@ -1,0 +1,32 @@
+{
+  "name": "kmeans-niha",
+  "params": {
+    "k": 60
+  },
+  "val": {
+    "pr_auc": 0.1849,
+    "precision": 0.1842,
+    "recall": 0.5057,
+    "f1": 0.2701,
+    "accuracy": 0.8208,
+    "threshold": 0.1009,
+    "stall_rate": 0.0656,
+    "top20_precision": 0.2187,
+    "top20_recall": 0.2699,
+    "top50_precision": 0.1926,
+    "top50_recall": 0.4768
+  },
+  "test": {
+    "pr_auc": 0.1903,
+    "precision": 0.1657,
+    "recall": 0.4843,
+    "f1": 0.2469,
+    "accuracy": 0.8363,
+    "threshold": 0.1009,
+    "stall_rate": 0.0554,
+    "top20_precision": 0.2552,
+    "top20_recall": 0.2966,
+    "top50_precision": 0.1976,
+    "top50_recall": 0.4792
+  }
+}
