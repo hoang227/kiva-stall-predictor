@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiva stall predictor</title>
+<style>
+  :root { --navy:#14213D; --navy2:#1C2C4E; --gold:#C8861E; --green:#2F7D5B; --cream:#F7F5EF;
+          --ink:#14213D; --muted:#5B6578; --line:#E2DED3; --soft:#C9D3E3; --red:#B4483C; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, -apple-system, "Segoe UI", Arial, sans-serif; background:var(--cream); color:var(--ink); }
+  header { background:var(--navy); color:var(--cream); padding:36px 48px 32px; }
+  .eyebrow { font-size:12px; letter-spacing:.08em; font-weight:700; color:#BFD3C9; text-transform:uppercase; }
+  h1 { margin:8px 0 6px; font-size:34px; letter-spacing:-.02em; }
+  h1 span { color:var(--gold); }
+  .sub { color:var(--soft); max-width:760px; line-height:1.5; }
+  .status { display:inline-flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; color:var(--soft); }
+  .dot { width:9px; height:9px; border-radius:50%; background:#777; }
+  .dot.ok { background:#5CC08A; box-shadow:0 0 0 4px rgba(92,192,138,.18); }
+  .kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px; margin-top:26px; }
+  .kpi { background:var(--navy2); border:1px solid #2B3C61; border-radius:12px; padding:16px 18px; }
+  .kpi b { display:block; font-size:28px; letter-spacing:-.01em; }
+  .kpi small { color:var(--soft); font-size:12.5px; }
+  main { padding:28px 48px 48px; display:grid; grid-template-columns: 1.15fr 1fr; gap:22px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px 24px; }
+  .card.wide { grid-column: 1 / -1; }
+  h2 { font-size:18px; margin:0 0 4px; }
+  .note { color:var(--muted); font-size:13px; margin:0 0 16px; line-height:1.45; }
+  .legend { display:flex; gap:16px; font-size:12.5px; color:var(--muted); margin-bottom:8px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  svg text { font-family: inherit; }
+  form { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+  label { font-size:12px; font-weight:600; color:var(--muted); display:flex; flex-direction:column; gap:5px; }
+  input, select { font: inherit; font-size:14px; padding:8px 10px; border:1px solid #D6D2C6; border-radius:8px; background:#FCFBF8; color:var(--ink); }
+  button { grid-column: 1 / -1; font:inherit; font-weight:700; background:var(--navy); color:#fff; border:0; border-radius:9px; padding:11px; cursor:pointer; }
+  button:hover { background:#22335a; }
+  .result { margin-top:16px; border-radius:12px; padding:16px 18px; background:#F3F1EA; display:none; }
+  .result .big { font-size:40px; font-weight:800; letter-spacing:-.02em; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+  .badge.hi { background:#F6E6CC; color:#8A5A0E; } .badge.lo { background:#DCEFE4; color:#22583F; }
+  .meter { height:10px; border-radius:99px; background:#E4E0D5; overflow:hidden; margin:10px 0 6px; }
+  .meter div { height:100%; background:var(--gold); }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .tab { grid-column:auto; font-weight:500; color:var(--ink); font-size:13px; padding:6px 12px; border-radius:99px; border:1px solid #D6D2C6; background:#fff; cursor:pointer; }
+  .tab.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .tab:hover:not(.on) { background:#F3F1EA; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; font-size:12px; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); padding:8px 6px; }
+  td { border-bottom:1px solid #F0EDE5; padding:7px 6px; }
+  td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  .bar { height:8px; border-radius:99px; background:var(--gold); }
+  .stalled { color:var(--red); font-weight:700; } .funded { color:var(--green); }
+  .summary { font-size:14px; margin:0 0 10px; }
+  footer { padding:0 48px 36px; color:var(--muted); font-size:12.5px; }
+  @media (max-width: 1000px) { main { grid-template-columns:1fr; } .kpis { grid-template-columns:1fr 1fr; } header, main, footer { padding-left:20px; padding-right:20px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">61.501 Production Ready ML · AI for Social Good</div>
+  <h1>Kiva loans that <span>will stall</span>, ranked at posting time</h1>
+  <div class="sub">Six models written from scratch in numpy, compared on the same data. The best one, gradient boosting, runs here as a live service in Docker and Kubernetes.</div>
+  <div class="status"><span class="dot" id="dot"></span><span id="health">Checking the model service…</span></div>
+  <div class="kpis">
+    <div class="kpi"><small>Deployed model</small><b id="k-model">–</b><small id="k-settings"></small></div>
+    <div class="kpi"><small>Test PR-AUC (guessing ≈ 0.06)</small><b id="k-prauc">–</b><small>Jul 2016 – May 2017</small></div>
+    <div class="kpi"><small>Daily top-20 precision</small><b id="k-top20">–</b><small>share of the 20 riskiest that really stalled</small></div>
+    <div class="kpi"><small>Stall rate in the test period</small><b id="k-rate">–</b><small>loans never fully funded</small></div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Model comparison</h2>
+    <p class="note">PR-AUC: how well each model ranks stalled loans above funded ones (higher is better). The model was chosen on validation; test is shown for reference.</p>
+    <div class="legend"><span><i style="background:#14213D"></i>Validation (Jan–Jun 2016)</span><span><i style="background:#C8861E"></i>Test (Jul 2016 – May 2017)</span></div>
+    <div id="chart"></div>
+  </section>
+
+  <section class="card">
+    <h2>Try a loan</h2>
+    <p class="note">Enter a loan as it would be posted. The service returns its risk of never being fully funded.</p>
+    <form id="form">
+      <label>Loan amount (US$)<input type="number" id="amount" value="1200" min="25" step="25" required></label>
+      <label>Term (months)<input type="number" id="term" value="14" min="1" max="120" required></label>
+      <label>Female borrowers<input type="number" id="women" value="0" min="0" max="50"></label>
+      <label>Male borrowers<input type="number" id="men" value="1" min="0" max="50"></label>
+      <label>Sector<select id="sector"></select></label>
+      <label>Activity<select id="activity"></select></label>
+      <label>Country<select id="country"></select></label>
+      <label>Repayment<select id="repayment"></select></label>
+      <label>Field partner (optional)<select id="partner"></select></label>
+      <label>Posting date<input type="date" id="posted"></label>
+      <button type="submit">Score this loan</button>
+    </form>
+    <div class="result" id="result">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div><div class="note" style="margin:0">Risk of stalling</div><div class="big" id="r-risk">–</div></div>
+        <span class="badge" id="r-badge"></span>
+      </div>
+      <div class="meter"><div id="r-meter"></div></div>
+      <div class="note" id="r-text" style="margin:0"></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Daily risk list</h2>
+    <p class="note">How Kiva would use the model: each day, the 20 riskiest new loans go to the top of the promotion list. Real test days; loans marked “Stalled” were never fully funded.</p>
+    <div class="tabs" id="tabs"></div>
+    <p class="summary" id="list-summary"></p>
+    <table><thead><tr><th>#</th><th>Country</th><th>Sector · activity</th><th class="num">Amount</th><th class="num">Term</th><th style="width:22%">Risk</th><th>Outcome</th></tr></thead>
+      <tbody id="list-body"></tbody></table>
+  </section>
+
+  <section class="card wide" id="tuning-card" style="display:none">
+    <h2>Fine-tuning the deployed model</h2>
+    <p class="note">One change at a time, judged on validation only. Gap = train − validation PR-AUC: a gap well above the baseline's means overfitting.</p>
+    <table><thead><tr><th>Setting</th><th class="num">Trees</th><th class="num">Train PR-AUC</th><th class="num">Val PR-AUC</th><th class="num">Gap</th><th>Verdict</th></tr></thead>
+      <tbody id="tuning-body"></tbody></table>
+  </section>
+</main>
+<footer>Served by FastAPI from a Docker image, run on Kubernetes (2 replicas, health-checked). Models: numpy and pandas only. Data: Kaggle “Data Science for Good: Kiva Crowdfunding”.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v, d=3) => v == null ? "–" : Number(v).toFixed(d);
+let DATA = null;
+
+fetch("/health").then(r => r.json()).then(h => {
+  $("dot").classList.add("ok");
+  $("health").textContent = `Model service is running · ${h.trees} trees · settings: ${h.settings}`;
+}).catch(() => { $("health").textContent = "Model service not reachable"; });
+
+fetch("/static/data.json").then(r => r.json()).then(d => {
+  DATA = d;
+  const t = d.deployed.test;
+  $("k-model").textContent = "Gradient boosting";
+  $("k-settings").textContent = `${d.deployed.trees} trees · ${d.deployed.settings}`;
+  $("k-prauc").textContent = fmt(t.pr_auc);
+  $("k-top20").textContent = Math.round(t.top20_precision * 100) + "%";
+  $("k-rate").textContent = (t.stall_rate * 100).toFixed(1) + "%";
+  drawChart(d.models);
+  drawTabs(d.risk_lists);
+  if (d.tuning) drawTuning(d.tuning);
+});
+
+function drawChart(models) {
+  const rowH = 46, left = 190, width = 560, max = 0.45;
+  const h = models.length * rowH + 30;
+  const x = v => left + (v / max) * (width - left - 50);
+  let s = `<svg viewBox="0 0 ${width} ${h}" width="100%" role="img" aria-label="Validation and test PR-AUC by model">`;
+  for (const g of [0, 0.1, 0.2, 0.3, 0.4]) {
+    s += `<line x1="${x(g)}" x2="${x(g)}" y1="0" y2="${h-22}" stroke="#EEEAE0"/>`;
+    s += `<text x="${x(g)}" y="${h-6}" font-size="11" fill="#5B6578" text-anchor="middle">${g.toFixed(1)}</text>`;
+  }
+  models.forEach((m, i) => {
+    const y = i * rowH + 6, base = m.owner === "baseline", top = i === 0 && !base;
+    s += `<text x="${left-12}" y="${y+14}" font-size="13" text-anchor="end" fill="#14213D" font-weight="${top?700:500}">${m.label}</text>`;
+    s += `<text x="${left-12}" y="${y+30}" font-size="11" text-anchor="end" fill="#5B6578">${m.owner}${top ? " · deployed" : ""}</text>`;
+    s += `<rect x="${left}" y="${y+2}" width="${x(m.val_pr_auc)-left}" height="14" rx="3" fill="${base ? '#9AA3B5' : '#14213D'}"/>`;
+    s += `<rect x="${left}" y="${y+19}" width="${x(m.test_pr_auc)-left}" height="14" rx="3" fill="${base ? '#D9C7A6' : '#C8861E'}"/>`;
+    s += `<text x="${x(m.val_pr_auc)+6}" y="${y+14}" font-size="11.5" fill="#14213D">${fmt(m.val_pr_auc)}</text>`;
+    s += `<text x="${x(m.test_pr_auc)+6}" y="${y+31}" font-size="11.5" fill="#8A5A0E">${fmt(m.test_pr_auc)}</text>`;
+  });
+  $("chart").innerHTML = s + "</svg>";
+}
+
+function drawTabs(lists) {
+  $("tabs").innerHTML = lists.map((l, i) =>
+    `<button type="button" class="tab ${i===0?'on':''}" data-i="${i}">${new Date(l.day).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => {
+    $("tabs").querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
+    b.classList.add("on"); drawList(lists[+b.dataset.i]);
+  });
+  drawList(lists[0]);
+}
+
+function drawList(l) {
+  const chance = (l.stalled_that_day / l.loans_posted * 20).toFixed(1);
+  $("list-summary").innerHTML = `<b>${l.stalled_in_top20} of these 20</b> really stalled. Picking 20 of the day's ${l.loans_posted} loans at random would find about ${chance}.`;
+  $("list-body").innerHTML = l.loans.map((r, i) => `<tr>
+    <td>${i+1}</td><td>${r.country}</td><td>${r.sector} · ${r.activity}</td>
+    <td class="num">$${r.amount.toLocaleString()}</td><td class="num">${r.term} mo</td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="width:${(r.risk*100).toFixed(0)}%"></div><span>${fmt(r.risk,2)}</span></div></td>
+    <td class="${r.stalled ? 'stalled' : 'funded'}">${r.stalled ? 'Stalled' : 'Funded'}</td></tr>`).join("");
+}
+
+function drawTuning(rows) {
+  $("tuning-card").style.display = "";
+  $("tuning-body").innerHTML = rows.map(r => `<tr><td>${r.setting}</td><td class="num">${r.trees}</td>
+    <td class="num">${fmt(r.train_pr_auc)}</td><td class="num">${fmt(r.val_pr_auc)}</td><td class="num">${fmt(r.gap)}</td><td>${r.verdict}</td></tr>`).join("");
+}
+
+// ---- form ------------------------------------------------------------------------
+const fill = (id, values, pick) => { $(id).innerHTML = values.map(v => `<option ${v===pick?'selected':''}>${v}</option>`).join(""); };
+fetch("/options").then(r => r.json()).then(o => {
+  fill("sector", o.sector, "Retail"); fill("activity", o.activity, "General Store");
+  fill("country", o.country, "Philippines"); fill("repayment", o.repayment_interval, "monthly");
+  $("partner").innerHTML = `<option value="">Not known</option>` + o.partner_id.map(p => `<option>${p}</option>`).join("");
+});
+$("posted").valueAsDate = new Date();
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const genders = [...Array(+$("women").value).fill("female"), ...Array(+$("men").value).fill("male")];
+  if (!genders.length) { alert("Add at least one borrower."); return; }
+  const body = { loan_amount: +$("amount").value, term_in_months: +$("term").value, borrower_genders: genders,
+    sector: $("sector").value, activity: $("activity").value, country: $("country").value,
+    repayment_interval: $("repayment").value, partner_id: $("partner").value || null, posted_date: $("posted").value || null };
+  const r = await fetch("/predict", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+  const p = await r.json();
+  if (!r.ok) { $("result").style.display = "block"; $("r-text").textContent = "Error: " + JSON.stringify(p.detail); return; }
+  const pct = DATA ? DATA.risk_percentiles.filter(v => v < p.risk).length - 1 : null;
+  $("result").style.display = "block";
+  $("r-risk").textContent = p.risk.toFixed(2);
+  $("r-meter").style.width = Math.max(2, pct ?? p.risk * 100) + "%";
+  $("r-badge").className = "badge " + (p.flagged ? "hi" : "lo");
+  $("r-badge").textContent = p.flagged ? "Flag for promotion" : "Not flagged";
+  $("r-text").textContent = (pct != null ? `Riskier than ${Math.max(pct,0)}% of loans in the test period. ` : "") +
+    `Loans scoring ${p.threshold.toFixed(2)} or more are flagged (cut-off chosen on validation). Scores rank loans; they are not exact probabilities.`;
+};
+</script>
+</body>
+</html>

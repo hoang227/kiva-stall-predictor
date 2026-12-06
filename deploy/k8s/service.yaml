@@ -1,0 +1,10 @@
+# One stable address in front of both copies of the API.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kiva-stall-api
+spec:
+  selector: {app: kiva-stall-api}
+  ports:
+    - port: 80
+      targetPort: 8000

@@ -1,0 +1,31 @@
+# Runs 2 copies of the API. Kubernetes restarts a copy if /health stops answering.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kiva-stall-api
+  labels: {app: kiva-stall-api}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: kiva-stall-api}
+  template:
+    metadata:
+      labels: {app: kiva-stall-api}
+    spec:
+      containers:
+        - name: api
+          image: kiva-stall-api:1.0
+          imagePullPolicy: Never          # use the image built on this Mac, do not download
+          ports:
+            - containerPort: 8000
+          readinessProbe:                 # only send traffic once the model is loaded
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:                  # restart the copy if it stops answering
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}

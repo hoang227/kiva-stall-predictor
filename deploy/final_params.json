@@ -1,0 +1,22 @@
+{
+  "chosen": "baseline (Guo Sheng)",
+  "val_pr_auc": 0.4178,
+  "gap": 0.0344,
+  "threshold": 0.8024,
+  "tree_params": {
+    "n_estimators": 975,
+    "learning_rate": 0.05,
+    "max_leaves": 3,
+    "max_depth": 2,
+    "min_samples_leaf": 150,
+    "min_child_weight": 10,
+    "l2": 30,
+    "max_bins": 128,
+    "subsample": 0.85,
+    "positive_weight": 30,
+    "categorical_splits": "ordered",
+    "cat_smooth": 100,
+    "feature_fraction": 0.8,
+    "seed": 42
+  }
+}
