@@ -2,7 +2,7 @@
 
 What we watch in the running service, and when to act. The health checks, request latency,
 flag rate and input drift are built into the service (below); outcome quality and fairness
-tracking are still a plan (report section 8, Table 9). Thresholds are starting suggestions,
+tracking are still a plan (report section 8, Table 7). Thresholds are starting suggestions,
 not values measured on live traffic.
 
 ## Built: health checks

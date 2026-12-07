@@ -105,12 +105,13 @@ Run from the repo folder with the venv active. Prefix each notebook with `jupyte
 | Report figures | `python report/make_figures.py` | seconds; writes `report/figs/` |
 | Bias audit | `python report/bias_audit.py` | ~3 min; writes `results/bias-*.csv` |
 | Monthly chart | `python report/monthly_scores.py; python report/plot_monthly.py` | ~15–30 min (k-NN refit is the slow part) |
+| Future model (report section 9) | `python report/future_model.py; SEED2=7 python report/future_model.py` | ~5 min each; writes `results/future-model*.json` |
 
 **Seeds:** `SEED = 42` in `kit/data.py`; the SVM ensemble uses seeds 42, 1, 2, 3, 4. **Hardware:** the loaded data needs about 1.5 GB of memory. Runs were done on team laptops and Google Colab (random forest); final-model timings are from an Apple M2 Pro (10 cores, 32 GB RAM). Different numpy versions or hardware can change the last digits of a score.
 
 ## Deployment
 
-The boosted-trees model runs as a FastAPI service with a dashboard, in Docker and on Kubernetes. See [deploy/README.md](deploy/README.md); what we would monitor once live is in [deploy/MONITORING.md](deploy/MONITORING.md). The live public dashboard is setup onto https://kiva-stall-predictor.onrender.com using Render. 
+The boosted-trees model runs as a FastAPI service with a dashboard, in Docker, on Kubernetes, and as a public website: **https://kiva-stall-predictor.onrender.com** (free tier: the first visit can take about a minute to wake it). The dashboard adds what-if advice for field partners, a promotion budget simulator and live latency and drift monitoring. See [deploy/README.md](deploy/README.md) and [deploy/MONITORING.md](deploy/MONITORING.md).
 
 ## Layout
 
@@ -120,9 +121,10 @@ kit/evaluate.py    score(), save_result(), results_table() (shared; Hoang edits)
 notebooks/         TEMPLATE.ipynb + one notebook per model per member
 results/           one JSON per model, bias audit tables, monthly scores + figures
 report/            final report PDF, make_figures.py (figures 1-9), bias_audit.py (section 5.4),
-                   monthly_scores.py + plot_monthly.py (monthly chart, slide 18)
+                   monthly_scores.py + plot_monthly.py (monthly chart, slide 18),
+                   future_model.py + related_work_and_future_model.md (report sections 1.1 and 9)
 deploy/            final model training, FastAPI service, dashboard, Dockerfile, Kubernetes files,
-                   MONITORING.md (what to watch once live)
+                   model.pkl + static/data.json (committed for the public site), MONITORING.md
 GUIDE.md           how team members use the kit
 data/              raw CSVs (git-ignored)
 ```
