@@ -110,7 +110,7 @@ Run from the repo folder with the venv active. Prefix each notebook with `jupyte
 
 ## Deployment
 
-The boosted-trees model runs as a FastAPI service with a dashboard, in Docker and on Kubernetes. See [deploy/README.md](deploy/README.md); what we would monitor once live is in [deploy/MONITORING.md](deploy/MONITORING.md).
+The boosted-trees model runs as a FastAPI service with a dashboard, in Docker and on Kubernetes. See [deploy/README.md](deploy/README.md); what we would monitor once live is in [deploy/MONITORING.md](deploy/MONITORING.md). The live public dashboard is setup onto https://kiva-stall-predictor.onrender.com using Render. 
 
 ## Layout
 
