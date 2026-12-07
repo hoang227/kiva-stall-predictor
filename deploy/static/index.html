@@ -52,7 +52,29 @@
   .stalled { color:var(--red); font-weight:700; } .funded { color:var(--green); }
   .summary { font-size:14px; margin:0 0 10px; }
   footer { padding:0 48px 36px; color:var(--muted); font-size:12.5px; }
-  @media (max-width: 1000px) { main { grid-template-columns:1fr; } .kpis { grid-template-columns:1fr 1fr; } header, main, footer { padding-left:20px; padding-right:20px; } }
+  @media (max-width: 1000px) { main { grid-template-columns:1fr; } .stats { grid-template-columns:1fr 1fr; } .kpis { grid-template-columns:1fr 1fr; } header, main, footer { padding-left:20px; padding-right:20px; } }
+  h3.mini { font-size:14px; margin:16px 0 4px; }
+  .sugg { display:grid; grid-template-columns: 1fr 110px 96px; gap:10px; align-items:center; padding:7px 0; border-top:1px solid #E6E2D8; font-size:13.5px; }
+  .sugg .mbar { height:8px; border-radius:99px; background:#E4E0D5; overflow:hidden; }
+  .sugg .mbar div { height:100%; background:var(--green); }
+  .sugg .drop { color:var(--green); font-weight:700; text-align:right; font-variant-numeric: tabular-nums; }
+  .sugg.combo { font-weight:700; }
+  .stats { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px; margin:6px 0 16px; }
+  .stat { background:#F3F1EA; border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:22px; letter-spacing:-.01em; }
+  .stat small { color:var(--muted); font-size:12px; }
+  .chip { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:700; }
+  .chip.stable { background:#DCEFE4; color:#22583F; } .chip.watch { background:#F6E6CC; color:#8A5A0E; } .chip.drift { background:#F4D9D5; color:#8E2F24; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .btn2 { grid-column:auto; font:inherit; font-size:13px; font-weight:600; padding:7px 12px; border-radius:8px; border:1px solid #D6D2C6; background:#fff; color:var(--ink); cursor:pointer; }
+  .btn2:hover { background:#F3F1EA; }
+  .budget-out { display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:14px; }
+  .cmp { display:flex; align-items:center; gap:10px; margin:6px 0; font-size:13.5px; }
+  .cmp .lbl { width:90px; color:var(--muted); }
+  .cmp .track { flex:1; height:14px; background:#EEEAE0; border-radius:4px; overflow:hidden; }
+  .cmp .track div { height:100%; border-radius:4px; }
+  input[type=range] { width:100%; accent-color: var(--navy); }
+  .big2 { font-size:30px; font-weight:800; letter-spacing:-.02em; }
 </style>
 </head>
 <body>
@@ -100,6 +122,31 @@
       </div>
       <div class="meter"><div id="r-meter"></div></div>
       <div class="note" id="r-text" style="margin:0"></div>
+      <div id="advice" style="display:none">
+        <h3 class="mini">How to make this loan easier to fund</h3>
+        <p class="note" style="margin:0 0 6px">Changes a field partner could make before posting, re-scored by the model. Learned from past loans: they show how the risk moves, not a guarantee.</p>
+        <div id="advice-list"></div>
+        <p class="note" id="advice-range" style="margin:8px 0 0;font-size:12px"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card wide" id="budget-card" style="display:none">
+    <h2>Promotion budget simulator</h2>
+    <p class="note">Kiva can only promote so many loans. If it promoted the model's top-k riskiest new loans each day of the test period (Jul 2016 – May 2017), how many loans that went on to stall would it reach, compared with picking k loans at random?</p>
+    <label style="max-width:520px">Loans promoted per day: <span id="b-k" style="color:var(--ink);font-size:16px"></span><input type="range" id="b-slider" min="0" step="1"></label>
+    <div class="budget-out">
+      <div>
+        <div class="note" style="margin:0">Loans reached each day that would otherwise stall</div>
+        <div class="big2" id="b-mult"></div>
+        <div class="cmp"><span class="lbl">Model</span><div class="track"><div id="b-bar-m" style="background:var(--navy)"></div></div><span id="b-m"></span></div>
+        <div class="cmp"><span class="lbl">Random</span><div class="track"><div id="b-bar-r" style="background:#B9B3A3"></div></div><span id="b-r"></span></div>
+      </div>
+      <div>
+        <div class="note" style="margin:0">Loan value reached each day</div>
+        <div class="big2" id="b-dollars"></div>
+        <div class="note" id="b-text" style="margin-top:8px"></div>
+      </div>
     </div>
   </section>
 
@@ -110,6 +157,26 @@
     <p class="summary" id="list-summary"></p>
     <table><thead><tr><th>#</th><th>Country</th><th>Sector · activity</th><th class="num">Amount</th><th class="num">Term</th><th style="width:22%">Risk</th><th>Outcome</th></tr></thead>
       <tbody id="list-body"></tbody></table>
+  </section>
+
+  <section class="card wide" id="monitor-card">
+    <h2>Live service monitoring</h2>
+    <p class="note">Measured inside the running service (this pod's last 1,000 requests). Drift compares the loans the model has seen with the training data, using the population stability index (PSI): under 0.1 stable, 0.1–0.2 watch, above 0.2 drift.</p>
+    <div class="btns">
+      <button type="button" class="btn2" data-replay="2015">Replay 300 loans from 2015 (like training)</button>
+      <button type="button" class="btn2" data-replay="2017">Replay 300 loans from 2017 (recent)</button>
+      <button type="button" class="btn2" id="m-reset">Reset window</button>
+      <span class="note" id="m-msg" style="margin:6px 0 0"></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Pod</small><b id="m-pod" style="font-size:14px;word-break:break-all">–</b><small id="m-up"></small></div>
+      <div class="stat"><small>Scoring requests</small><b id="m-req">–</b><small id="m-err"></small></div>
+      <div class="stat"><small>Latency, median / 95th</small><b id="m-lat">–</b><small id="m-lat-src"></small></div>
+      <div class="stat"><small>Loans in window</small><b id="m-n">–</b><small>drift needs at least 50</small></div>
+      <div class="stat"><small>Share flagged</small><b id="m-flag">–</b><small id="m-flag-ref"></small></div>
+    </div>
+    <table><thead><tr><th>Input</th><th class="num">PSI</th><th>Status</th><th>Biggest change vs training</th></tr></thead>
+      <tbody id="m-drift"><tr><td colspan="4" class="note">Score some loans (form above or the replay buttons) to see drift.</td></tr></tbody></table>
   </section>
 
   <section class="card wide" id="tuning-card" style="display:none">
@@ -142,6 +209,7 @@ fetch("/static/data.json").then(r => r.json()).then(d => {
   drawChart(d.models);
   drawTabs(d.risk_lists);
   if (d.tuning) drawTuning(d.tuning);
+  setupBudget(d.budget);
 });
 
 function drawChart(models) {
@@ -207,7 +275,7 @@ $("form").onsubmit = async e => {
   const body = { loan_amount: +$("amount").value, term_in_months: +$("term").value, borrower_genders: genders,
     sector: $("sector").value, activity: $("activity").value, country: $("country").value,
     repayment_interval: $("repayment").value, partner_id: $("partner").value || null, posted_date: $("posted").value || null };
-  const r = await fetch("/predict", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+  const r = await fetch("/whatif", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
   const p = await r.json();
   if (!r.ok) { $("result").style.display = "block"; $("r-text").textContent = "Error: " + JSON.stringify(p.detail); return; }
   const pct = DATA ? DATA.risk_percentiles.filter(v => v < p.risk).length - 1 : null;
@@ -218,7 +286,71 @@ $("form").onsubmit = async e => {
   $("r-badge").textContent = p.flagged ? "Flag for promotion" : "Not flagged";
   $("r-text").textContent = (pct != null ? `Riskier than ${Math.max(pct,0)}% of loans in the test period. ` : "") +
     `Loans scoring ${p.threshold.toFixed(2)} or more are flagged (cut-off chosen on validation). Scores rank loans; they are not exact probabilities.`;
+  drawAdvice(p);
+  refreshMonitor();
 };
+
+function drawAdvice(p) {
+  const rows = p.suggestions || [];
+  $("advice").style.display = "block";
+  const u = p.usual_range;
+  $("advice-range").textContent = u ? `Only realistic changes are tried: terms of ${u.term_months[0]}–${u.term_months[1]} months and amounts of at least $${u.min_amount.toLocaleString()} (what this field partner, or else this country, used in 2014–15), never cutting the term by more than 40%.` : "";
+  if (!rows.length) { $("advice-list").innerHTML = `<p class="note" style="margin:6px 0 0">No single change lowers this loan's risk by more than 0.01.</p>`; return; }
+  const all = p.combined ? [...rows, {...p.combined, combo: true}] : rows;
+  $("advice-list").innerHTML = all.map(s => `<div class="sugg ${s.combo ? 'combo' : ''}">
+      <span>${s.combo ? 'All of these together' : s.change}${s.flagged ? '' : ' <span class="badge lo" style="font-size:11px">no longer flagged</span>'}</span>
+      <div class="mbar" title="risk ${s.risk.toFixed(2)}"><div style="width:${Math.round(s.risk * 100)}%"></div></div>
+      <span class="drop">${p.risk.toFixed(2)} → ${s.risk.toFixed(2)}</span></div>`).join("");
+}
+
+// ---- promotion budget simulator -----------------------------------------------------------
+function setupBudget(b) {
+  if (!b) return;
+  $("budget-card").style.display = "";
+  const sl = $("b-slider"); sl.max = b.rows.length - 1;
+  sl.value = b.rows.findIndex(r => r.k === 20);
+  const maxM = Math.max(...b.rows.map(r => r.model_stalled_per_day));
+  const draw = () => {
+    const r = b.rows[+sl.value];
+    $("b-k").textContent = `${r.k} of about ${Math.round(b.loans_per_day)}`;
+    $("b-mult").textContent = `${(r.model_stalled_per_day / r.random_stalled_per_day).toFixed(1)}× more than random`;
+    $("b-m").textContent = r.model_stalled_per_day.toFixed(1); $("b-r").textContent = r.random_stalled_per_day.toFixed(1);
+    $("b-bar-m").style.width = (r.model_stalled_per_day / maxM * 100) + "%";
+    $("b-bar-r").style.width = (r.random_stalled_per_day / maxM * 100) + "%";
+    $("b-dollars").textContent = `$${r.model_dollars_per_day.toLocaleString()} vs $${r.random_dollars_per_day.toLocaleString()}`;
+    $("b-text").textContent = `Of the loans it promotes, ${Math.round(r.precision * 100)}% would otherwise stall (about ${b.stalled_per_day.toFixed(0)} loans stall on an average day). Over the whole test period the model's top ${r.k} reach ${Math.round(r.share_of_all_stalled * 100)}% of all loans that stalled. Value is the full amount of those loans.`;
+  };
+  sl.oninput = draw; draw();
+}
+
+// ---- live monitoring ------------------------------------------------------------------------
+async function refreshMonitor() {
+  try {
+    const m = await (await fetch("/metrics")).json();
+    $("m-pod").textContent = m.pod;
+    $("m-up").textContent = `up ${Math.floor(m.uptime_s / 60)} min`;
+    const scoring = (m.requests["/predict"] || 0) + (m.requests["/whatif"] || 0);
+    const errors = Object.values(m.errors).reduce((a, b) => a + b, 0);
+    $("m-req").textContent = scoring; $("m-err").textContent = `${errors} errors in total`;
+    const lat = m.latency["/whatif"] || m.latency["/predict"];
+    $("m-lat").textContent = lat ? `${lat.p50_ms} / ${lat.p95_ms} ms` : "–";
+    $("m-lat-src").textContent = lat ? `${m.latency["/whatif"] ? "/whatif" : "/predict"}, ${lat.count} calls` : "no calls yet";
+    $("m-n").textContent = m.loans_in_window;
+    $("m-flag").textContent = m.flag_rate == null ? "–" : (m.flag_rate * 100).toFixed(1) + "%";
+    $("m-flag-ref").textContent = m.flag_rate_reference == null ? "" : `test period: ${(m.flag_rate_reference * 100).toFixed(1)}%`;
+    $("m-drift").innerHTML = m.drift.length ? m.drift.map(d => `<tr><td>${d.input}</td><td class="num">${d.psi.toFixed(3)}</td>
+        <td><span class="chip ${d.status}">${d.status}</span></td><td>${d.biggest_change}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="note">Score at least 50 loans (form above or the replay buttons) to see drift.</td></tr>`;
+  } catch (e) { $("m-pod").textContent = "not reachable"; }
+}
+document.querySelectorAll("[data-replay]").forEach(b => b.onclick = async () => {
+  $("m-msg").textContent = "Scoring…";
+  const r = await (await fetch(`/monitoring/replay?period=${b.dataset.replay}&n=300`, { method: "POST" })).json();
+  $("m-msg").textContent = `Scored ${r.scored} loans from ${r.period} (${r.model_ms_per_loan} ms per loan in the model).`;
+  refreshMonitor();
+});
+$("m-reset").onclick = async () => { await fetch("/monitoring/reset", { method: "POST" }); $("m-msg").textContent = "Window cleared."; refreshMonitor(); };
+refreshMonitor(); setInterval(refreshMonitor, 5000);
 </script>
 </body>
 </html>

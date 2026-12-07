@@ -1,0 +1,74 @@
+[
+ {
+  "model": "GBDT, kit inputs (baseline)",
+  "trees": 975,
+  "val_pr_auc": 0.4156,
+  "val_top20_precision": 0.3876,
+  "top_inputs": {
+   "partner_id": 0.255,
+   "term_in_months": 0.253,
+   "log_loan_amount": 0.238,
+   "activity": 0.097,
+   "posted_month": 0.061,
+   "female_share": 0.047,
+   "country": 0.024,
+   "sector": 0.019,
+   "n_borrowers_missing": 0.005,
+   "female_share_missing": 0.001
+  }
+ },
+ {
+  "model": "GBDT + market context + text",
+  "trees": 900,
+  "val_pr_auc": 0.4208,
+  "val_top20_precision": 0.3901,
+  "top_inputs": {
+   "log_loan_amount": 0.252,
+   "term_in_months": 0.236,
+   "partner_id": 0.218,
+   "activity": 0.08,
+   "posted_month": 0.057,
+   "female_share": 0.044,
+   "partner_hist_n": 0.031,
+   "text_nb": 0.025,
+   "sector": 0.018,
+   "country": 0.016
+  }
+ },
+ {
+  "model": "GBDT + market context (no text)",
+  "trees": 875,
+  "val_pr_auc": 0.4176,
+  "val_top20_precision": 0.3901,
+  "top_inputs": {
+   "log_loan_amount": 0.245,
+   "term_in_months": 0.237,
+   "partner_id": 0.233,
+   "activity": 0.089,
+   "posted_month": 0.059,
+   "female_share": 0.046,
+   "partner_hist_n": 0.029,
+   "sector": 0.019,
+   "country": 0.013,
+   "partner_hist": 0.011
+  }
+ },
+ {
+  "model": "GBDT + text only",
+  "trees": 775,
+  "val_pr_auc": 0.4186,
+  "val_top20_precision": 0.3918,
+  "top_inputs": {
+   "term_in_months": 0.251,
+   "log_loan_amount": 0.243,
+   "partner_id": 0.237,
+   "activity": 0.087,
+   "posted_month": 0.06,
+   "female_share": 0.047,
+   "text_nb": 0.026,
+   "country": 0.026,
+   "sector": 0.018,
+   "n_borrowers_missing": 0.004
+  }
+ }
+]

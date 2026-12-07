@@ -1,0 +1,38 @@
+[
+ {
+  "model": "GBDT, kit inputs (baseline), seed 7",
+  "trees": 1025,
+  "val_pr_auc": 0.4154,
+  "val_top20_precision": 0.3887,
+  "top_inputs": {
+   "term_in_months": 0.251,
+   "partner_id": 0.247,
+   "log_loan_amount": 0.246,
+   "activity": 0.096,
+   "posted_month": 0.063,
+   "female_share": 0.046,
+   "country": 0.024,
+   "sector": 0.019,
+   "n_borrowers_missing": 0.005,
+   "female_share_missing": 0.001
+  }
+ },
+ {
+  "model": "GBDT + market context + text, seed 7",
+  "trees": 850,
+  "val_pr_auc": 0.4219,
+  "val_top20_precision": 0.3934,
+  "top_inputs": {
+   "log_loan_amount": 0.257,
+   "term_in_months": 0.232,
+   "partner_id": 0.219,
+   "activity": 0.083,
+   "posted_month": 0.057,
+   "female_share": 0.044,
+   "partner_hist_n": 0.033,
+   "text_nb": 0.025,
+   "sector": 0.015,
+   "country": 0.013
+  }
+ }
+]

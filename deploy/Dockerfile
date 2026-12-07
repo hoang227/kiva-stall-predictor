@@ -16,5 +16,6 @@ RUN chmod -R a+rX /app && useradd --create-home appuser
 USER appuser
 
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
-CMD ["uvicorn", "deploy.app:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:%s/health' % os.environ.get('PORT', '8000'))"
+# Port 8000 locally and on Kubernetes; hosts such as Render set $PORT themselves.
+CMD ["sh", "-c", "exec uvicorn deploy.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
