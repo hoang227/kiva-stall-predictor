@@ -79,7 +79,7 @@ kubectl delete -f deploy/k8s/
 
 ## Public website (Render, free)
 
-The same Docker image runs as a public website on [Render](https://render.com). Render builds it from this GitHub repo.
+The same Docker image runs as a public website on https://kiva-stall-predictor.onrender.com. Render builds it from this GitHub repo.
 
 1. Sign up at render.com (free).
 2. **New → Web Service → Public Git Repository**, paste `https://github.com/hoang227/kiva-stall-predictor`, **Connect**.
