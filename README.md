@@ -66,15 +66,28 @@ flowchart LR
   J --> K[results/*.json<br/>comparison table]
 ```
 
-## Results so far (test, Jul 2016 – May 2017)
+## Results
 
-| Model | PR-AUC | Precision | Recall | F1 | Top-20 precision |
-|---|---|---|---|---|---|
-| Always funded | 0.055 | 0 | 0 | 0 | 0.025 |
-| Country × sector stall rate | 0.133 | 0.157 | 0.330 | 0.213 | 0.177 |
-| Logistic regression (Newton's method, λ=1e-5, balanced) | **0.338** | 0.285 | 0.631 | 0.392 | 0.371 |
+Validation PR-AUC (Jan–Jun 2016) and test scores (Jul 2016 – May 2017). Precision, recall, F1 and accuracy use the cut-off chosen on validation. Random guessing scores the stall rate: 0.066 on validation, 0.055 on test.
 
-Recreate: run the two notebooks above. Full table: `from kit.evaluate import results_table; results_table("test")`.
+| Model | Val PR-AUC | Test PR-AUC | Precision | Recall | F1 | Accuracy | Top-20 precision |
+|---|---|---|---|---|---|---|---|
+| Gradient-boosted trees (Guo Sheng), deployed \* | 0.418 | **0.369** | 0.307 | 0.612 | 0.409 | 0.902 | 0.397 |
+| SVM, random Fourier features, 5-seed ensemble (Bhuvin) | 0.399 | **0.349** | 0.293 | 0.614 | 0.397 | 0.896 | 0.385 |
+| Logistic regression, Newton's method (Hoang) | 0.373 | **0.338** | 0.285 | 0.630 | 0.392 | 0.892 | 0.371 |
+| Random forest (Shribhakti) | 0.364 | **0.318** | 0.304 | 0.531 | 0.387 | 0.907 | 0.356 |
+| k-nearest neighbours (Krishna) | 0.322 | **0.301** | 0.284 | 0.507 | 0.364 | 0.902 | 0.350 |
+| K-means (Niha) | 0.185 | **0.190** | 0.166 | 0.484 | 0.247 | 0.836 | 0.255 |
+| Baseline: country × sector stall rate | 0.159 | **0.133** | 0.157 | 0.330 | 0.213 | 0.865 | 0.177 |
+| Baseline: always funded | 0.066 | **0.055** | 0 | 0 | 0 | 0.945 | 0.025 |
+
+\* Boosted trees beat the other model types on validation. Among its versions, the plain one was kept after test scores were seen, so its test score is slightly optimistic. The other models were tested once.
+
+Recreate: run each notebook in `notebooks/` (commands in the report's Appendix A); each writes `results/<name>.json`. Then `from kit.evaluate import results_table; results_table("test")` rebuilds this table.
+
+## Deployment
+
+The boosted-trees model runs as a FastAPI service with a dashboard, in Docker and on Kubernetes. See [deploy/README.md](deploy/README.md).
 
 ## Layout
 
@@ -83,6 +96,7 @@ kit/data.py        load, clean, encode, split            (shared; Hoang edits)
 kit/evaluate.py    score(), save_result(), results_table() (shared; Hoang edits)
 notebooks/         TEMPLATE.ipynb + one notebook per model per member
 results/           one JSON per model + figures
+deploy/            final model training, FastAPI service, dashboard, Dockerfile, Kubernetes files
 GUIDE.md           how team members use the kit
 data/              raw CSVs (git-ignored)
 ```
@@ -94,3 +108,8 @@ Shribhakti S Vibhuti · Srikrishna Vaman · Bhuvin Sai · Swaminathan Niharica �
 | Member | Contribution |
 |---|---|
 | Nguyen Minh Hoang | Topic and proposal; shared kit (data cleaning, encoding, split, evaluation); baselines; logistic regression; pipeline diagram; team guide |
+| Guo Sheng | Gradient-boosted trees (histogram Newton boosting, early stopping, variants) |
+| Bhuvin Sai | SVM: linear model, tuning, random-Fourier-feature RBF model, 5-seed ensemble |
+| Shribhakti S Vibhuti | Random forest (binned Gini trees, tuning, error analysis) |
+| Srikrishna Vaman | k-nearest neighbours; boosted-trees fine-tuning; deployment (FastAPI, dashboard, Docker, Kubernetes) |
+| Swaminathan Niharica | K-means clustering model |
