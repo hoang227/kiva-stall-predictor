@@ -111,7 +111,7 @@ Run from the repo folder with the venv active. Prefix each notebook with `jupyte
 
 ## Deployment
 
-The boosted-trees model runs as a FastAPI service with a dashboard, in Docker, on Kubernetes, and as a public website: **https://kiva-stall-predictor.onrender.com** (free tier: the first visit can take about a minute to wake it). The dashboard adds what-if advice for field partners, a promotion budget simulator and live latency and drift monitoring. See [deploy/README.md](deploy/README.md) and [deploy/MONITORING.md](deploy/MONITORING.md).
+The boosted-trees model runs as a FastAPI service with a dashboard, in Docker, on Kubernetes, and as a public website: **https://kiva-stall-predictor.onrender.com** (free tier: the first visit can take about a minute to wake it). The dashboard adds what-if advice for field partners, a promotion budget simulator and live latency and drift monitoring. See [deploy/README.md](deploy/README.md) and [deploy/MONITORING.md](deploy/MONITORING.md). Every push to `main` runs GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml): self-check, Docker build, a test loan scored through the running service); Render then redeploys the public site.
 
 ## Layout
 
@@ -135,7 +135,7 @@ Shribhakti S Vibhuti · Srikrishna Vaman · Bhuvin Sai · Swaminathan Niharica �
 
 | Member | Contribution |
 |---|---|
-| Nguyen Minh Hoang | Topic and proposal, shared kit (data cleaning, encoding, split, evaluation), baselines, logistic regression, pipeline diagram, team guide |
+| Nguyen Minh Hoang | Topic and proposal, shared kit (data cleaning, encoding, split, evaluation), baselines, logistic regression, pipeline diagram, GitHub Actions CI, team guide |
 | Guo Sheng | Gradient-boosted trees (histogram Newton boosting, early stopping, variants) |
 | Bhuvin Sai | SVM: linear model, tuning, random-Fourier-feature RBF model, 5-seed ensemble |
 | Shribhakti S Vibhuti | Random forest (binned Gini trees, tuning, error analysis) |
