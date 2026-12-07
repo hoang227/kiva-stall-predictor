@@ -1,0 +1,48 @@
+  trained in 93s
+test PR-AUC (all inputs): 0.3686
+
+ALL TEST 193746 stall 0.055 flagged 0.111 precision 0.307 recall 0.612
+
+BY gender_mix
+gender_mix  loans  stall_rate  flagged  precision  recall
+ all women 143103       0.033    0.068      0.259   0.536
+  no women  35306       0.133    0.267      0.355   0.711
+     mixed  15105       0.075    0.140      0.279   0.522
+   unknown    232       0.668    0.448      0.923   0.619
+
+BY country
+    country  loans  stall_rate  flagged  precision  recall
+Philippines  47805       0.009    0.031      0.208   0.696
+      Kenya  21004       0.071    0.138      0.297   0.573
+   Cambodia  13876       0.023    0.019      0.368   0.302
+   Pakistan   9512       0.058    0.058      0.283   0.280
+El Salvador   8271       0.133    0.366      0.308   0.847
+ Tajikistan   7211       0.098    0.158      0.422   0.685
+       Peru   5816       0.015    0.055      0.205   0.722
+   Colombia   5779       0.112    0.368      0.272   0.889
+    Ecuador   5221       0.051    0.047      0.346   0.320
+     Uganda   3835       0.065    0.237      0.250   0.908
+
+BY partner_id
+partner_id  loans  stall_rate  flagged  precision  recall
+       145  33906       0.006    0.019      0.192   0.584
+       311   8930       0.000    0.000        NaN     NaN
+       156   6917       0.049    0.023      0.365   0.170
+       199   6097       0.127    0.344      0.304   0.825
+       125   4396       0.020    0.078      0.190   0.722
+       247   4219       0.064    0.118      0.285   0.528
+       177   4145       0.119    0.386      0.276   0.895
+       126   3609       0.027    0.094      0.254   0.887
+       202   3578       0.093    0.305      0.196   0.647
+        58   3578       0.014    0.051      0.116   0.429
+
+retrain without: ['female_share', 'female_share_missing']
+  trained in 80s
+test PR-AUC (no gender inputs): 0.3297
+BY gender_mix, no-gender model
+gender_mix  loans  stall_rate  flagged  precision  recall
+ all women 143103       0.033    0.098      0.224   0.664
+  no women  35306       0.133    0.199      0.400   0.596
+     mixed  15105       0.075    0.135      0.258   0.467
+   unknown    232       0.668    0.474      0.909   0.645
+exit 0

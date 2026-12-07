@@ -1,0 +1,5 @@
+gender_mix,loans,stall_rate,flagged,precision,recall
+all women,143103,0.033,0.068,0.259,0.536
+no women,35306,0.133,0.267,0.355,0.711
+mixed,15105,0.075,0.14,0.279,0.522
+unknown,232,0.668,0.448,0.923,0.619
