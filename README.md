@@ -105,7 +105,7 @@ Run from the repo folder with the venv active. Prefix each notebook with `jupyte
 | Report figures | `python report/make_figures.py` | seconds; writes `report/figs/` |
 | Bias audit | `python report/bias_audit.py` | ~3 min; writes `results/bias-*.csv` |
 | Monthly chart | `python report/monthly_scores.py; python report/plot_monthly.py` | ~15–30 min (k-NN refit is the slow part) |
-| Future model (report section 9) | `python report/future_model.py; SEED2=7 python report/future_model.py` | ~5 min each; writes `results/future-model*.json` |
+| Future model (report section 9) | `python report/future_model.py; SEED2=7 python report/future_model.py` | ~5 min each; writes `results/future/future-model*.json` |
 
 **Seeds:** `SEED = 42` in `kit/data.py`; the SVM ensemble uses seeds 42, 1, 2, 3, 4. **Hardware:** the loaded data needs about 1.5 GB of memory. Runs were done on team laptops and Google Colab (random forest); final-model timings are from an Apple M2 Pro (10 cores, 32 GB RAM). Different numpy versions or hardware can change the last digits of a score.
 

@@ -51,7 +51,7 @@ mixed 14.0% / 0.52.
 | Response speed (built) | Latency per request (median, 95th, 99th percentile), error rate | 95th percentile above an agreed limit (for example 200 ms), or any rise in errors | Check pod logs and resources; add replicas |
 | Data drift (built for 7 inputs) | Still to add: partner mix, share landing in "other", alerts sent to the team instead of only shown | Population stability index above 0.2 on any main input, or new partners or countries appearing | Retrain on recent data; new categories need retraining to be used |
 | Score drift | Distribution of risk scores and share of loans flagged each day | Flag rate far from the reference (about 9–11%) for a week | Check data drift first; then retrain or re-pick the cut-off on recent data |
-| Outcome quality | Once funding windows close (a delay of weeks): lift and top-20 precision by month | Lift clearly below the validation level (6.4x) for two months in a row | Retrain; compare against the country × sector baseline |
+| Outcome quality | Once funding windows close (a delay of weeks): lift and top-20 precision by month | Monthly lift below 5x for two months in a row (test months ranged from 5.1x to 13.6x) | Retrain; compare against the country × sector baseline |
 | Fairness | Flag rate and recall by gender mix, country and partner (`report/bias_audit.py` computes them) | A group's flag rate or recall moves away from its audited level | Review with Kiva before the next retrain |
 
 Raw PR-AUC moves with the stall rate (it ranged from about 0.5 to 0.13 by month in the test

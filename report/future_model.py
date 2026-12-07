@@ -11,7 +11,7 @@ Candidate: the same GBDT + market-context and text features, all known when a lo
   * weekday: day of the week the loan was posted
 Run from the repo folder: python report/future_model.py   (about 5 minutes)
 Second seed: SEED2=7 python report/future_model.py
-Results: results/future-model.json (seed 42), results/future-model-seed7.json (other seeds).
+Results: results/future/future-model.json (seed 42), results/future/future-model-seed7.json (other seeds).
 Test data is not used.
 """
 import sys, time, re, json
@@ -140,11 +140,11 @@ params["seed"] = seed
 if seed != 42:
     rows = [run(f"GBDT, kit inputs (baseline), seed {seed}", []),
             run(f"GBDT + market context + text, seed {seed}", EXTRA)]
-    json.dump(rows, open(f"results/future-model-seed{seed}.json", "w"), indent=1)
+    json.dump(rows, open(f"results/future/future-model-seed{seed}.json", "w"), indent=1)
 else:
     rows = [run("GBDT, kit inputs (baseline)", []),
             run("GBDT + market context + text", EXTRA),
             run("GBDT + market context (no text)", [c for c in EXTRA if c != "text_nb"]),
             run("GBDT + text only", ["text_nb"])]
-    json.dump(rows, open("results/future-model.json", "w"), indent=1)
+    json.dump(rows, open("results/future/future-model.json", "w"), indent=1)
 log("done")
