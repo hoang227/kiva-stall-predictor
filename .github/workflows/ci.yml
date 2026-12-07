@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      - name: Scoring code self-check
+        run: python -m kit.evaluate
+
+      - name: Build the Docker image
+        run: docker build -f deploy/Dockerfile -t kiva-stall-api:ci .
+
+      - name: Start the service and score a test loan
+        run: |
+          docker run -d -p 8000:8000 --name api kiva-stall-api:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{
+            "loan_amount": 2000, "term_in_months": 20, "borrower_genders": ["male"],
+            "sector": "Retail", "activity": "General Store", "country": "Colombia"}'
