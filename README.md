@@ -135,9 +135,9 @@ Shribhakti S Vibhuti · Srikrishna Vaman · Bhuvin Sai · Swaminathan Niharica �
 
 | Member | Contribution |
 |---|---|
-| Nguyen Minh Hoang | Topic and proposal; shared kit (data cleaning, encoding, split, evaluation); baselines; logistic regression; pipeline diagram; team guide |
+| Nguyen Minh Hoang | Topic and proposal, shared kit (data cleaning, encoding, split, evaluation), baselines, logistic regression, pipeline diagram, team guide |
 | Guo Sheng | Gradient-boosted trees (histogram Newton boosting, early stopping, variants) |
 | Bhuvin Sai | SVM: linear model, tuning, random-Fourier-feature RBF model, 5-seed ensemble |
 | Shribhakti S Vibhuti | Random forest (binned Gini trees, tuning, error analysis) |
-| Srikrishna Vaman | k-nearest neighbours; boosted-trees fine-tuning; deployment (FastAPI, dashboard, Docker, Kubernetes) |
+| Srikrishna Vaman | k-nearest neighbours, boosted-trees fine-tuning, deployment (FastAPI, dashboard, Docker, Kubernetes) |
 | Swaminathan Niharica | K-means clustering model |
