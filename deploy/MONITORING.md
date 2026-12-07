@@ -1,10 +1,11 @@
 # Monitoring plan for the stall-risk service
 
-What we would watch if the service went live, and when to act. Only the health checks below
-are built; the rest is a plan (report section 8, Table 9). Thresholds are starting suggestions,
-not values measured in this project.
+What we watch in the running service, and when to act. The health checks, request latency,
+flag rate and input drift are built into the service (below); outcome quality and fairness
+tracking are still a plan (report section 8, Table 9). Thresholds are starting suggestions,
+not values measured on live traffic.
 
-## Built today: health checks
+## Built: health checks
 
 | Check | Where | What happens |
 |---|---|---|
@@ -12,6 +13,21 @@ not values measured in this project.
 | Readiness probe | `k8s/deployment.yaml` | A pod gets traffic only after `/health` answers (every 10 s) |
 | Liveness probe | `k8s/deployment.yaml` | Kubernetes restarts a pod that stops answering `/health` (every 20 s) |
 | Docker `HEALTHCHECK` | `Dockerfile` | Marks the container unhealthy if `/health` fails |
+
+## Built: live metrics and drift (`GET /metrics`, "Live service monitoring" on the dashboard)
+
+Each pod keeps its last 1,000 requests in memory (each Kubernetes replica reports its own).
+
+| Measure | How it is computed | Reading it |
+|---|---|---|
+| Latency | Time per `/predict` and `/whatif` call, measured in `app.py` middleware; median, 95th and 99th percentile | Locally about 20 ms per `/whatif` call (about 20 re-scored loan versions); alert idea: 95th percentile above 200 ms |
+| Requests and errors | Counts per endpoint; errors are responses with status 400 or more | Any rise in errors |
+| Share flagged | Share of recent loans at or above the cut-off (0.8024) | Compare with the test-period share shown next to it |
+| Input drift | Population stability index (PSI) of 7 inputs (loan amount, term, borrowers, gender mix, country, sector, poverty score missing) against the training data (2014–15); reference bins in `static/data.json`, made by `make_dashboard_data.py` | Under 0.1 stable, 0.1–0.2 watch, above 0.2 drift; the dashboard also names the biggest change, for example "Philippines: 24% in training → 35% now" |
+
+Demo: `POST /monitoring/replay?period=2015` scores 300 real loans from 2015 (like the training
+data: all inputs stable); `period=2017` scores 300 loans from 2017 (country and loan amount drift).
+`POST /monitoring/reset` clears the window.
 
 ## Reference values (what "normal" looks like)
 
@@ -28,12 +44,12 @@ From `results/gbdt-guosheng.json` and `results/bias-gender_mix.csv`, at the cut-
 Flag rate and recall by gender mix (test): all women 6.8% / 0.54, no women 26.7% / 0.71,
 mixed 14.0% / 0.52.
 
-## To add
+## Plan: what to act on, and what is still to add
 
 | Area | What to track | Alert idea | Action |
 |---|---|---|---|
-| Response speed | Latency per request (median, 95th, 99th percentile), error rate, requests per minute | 95th percentile above an agreed limit (for example 200 ms), or any rise in errors | Check pod logs and resources; add replicas |
-| Data drift | Each input against the training data: loan amount, term, female share, share missing poverty score, mix of country, sector and partner, share landing in "other" | Population stability index above 0.2 on any main input, or new partners or countries appearing | Retrain on recent data; new categories need retraining to be used |
+| Response speed (built) | Latency per request (median, 95th, 99th percentile), error rate | 95th percentile above an agreed limit (for example 200 ms), or any rise in errors | Check pod logs and resources; add replicas |
+| Data drift (built for 7 inputs) | Still to add: partner mix, share landing in "other", alerts sent to the team instead of only shown | Population stability index above 0.2 on any main input, or new partners or countries appearing | Retrain on recent data; new categories need retraining to be used |
 | Score drift | Distribution of risk scores and share of loans flagged each day | Flag rate far from the reference (about 9–11%) for a week | Check data drift first; then retrain or re-pick the cut-off on recent data |
 | Outcome quality | Once funding windows close (a delay of weeks): lift and top-20 precision by month | Lift clearly below the validation level (6.4x) for two months in a row | Retrain; compare against the country × sector baseline |
 | Fairness | Flag rate and recall by gender mix, country and partner (`report/bias_audit.py` computes them) | A group's flag rate or recall moves away from its audited level | Review with Kiva before the next retrain |
