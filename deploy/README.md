@@ -80,10 +80,3 @@ kubectl delete -f deploy/k8s/
 ## Public website (Render, free)
 
 The same Docker image runs as a public website on https://kiva-stall-predictor.onrender.com. Render builds it from this GitHub repo.
-
-1. Sign up at render.com (free).
-2. **New → Web Service → Public Git Repository**, paste `https://github.com/hoang227/kiva-stall-predictor`, **Connect**.
-3. Settings: **Language** Docker · **Branch** main · **Dockerfile Path** `deploy/Dockerfile` · **Docker Build Context Directory** `.` (repo root) · **Instance Type** Free · **Health Check Path** `/health` (under Advanced).
-4. **Deploy Web Service**. The first build takes a few minutes; the site is then at `https://<service-name>.onrender.com`.
-
-The container listens on the port Render gives it (`$PORT`), and on 8000 everywhere else. A free Render service sleeps after 15 minutes without visits and takes about a minute to wake up, so open the link a few minutes before a demo. Render runs one container, not the Kubernetes setup above; monitoring numbers there cover that one container.
