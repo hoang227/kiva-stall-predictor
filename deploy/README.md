@@ -25,7 +25,7 @@ results/*.json ──► make_dashboard_data.py ──► static/data.json ─�
 The Docker image copies `model.pkl` and `static/data.json`, which are not in git. Run `train_final.py` and `make_dashboard_data.py` before `docker build`, or the build fails.
 
 ```bash
-export KIVA_DATA_DIR=~/Downloads/archive      # folder with the Kiva CSVs
+export KIVA_DATA_DIR=/path/to/kiva-csvs       # folder with the Kiva CSVs
 
 python deploy/tune_gbdt.py                     # optional, 30-60 min
 python deploy/train_final.py                   # a few minutes

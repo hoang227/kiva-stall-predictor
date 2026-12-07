@@ -10,7 +10,7 @@
 
 ## Setup
 
-Requires Python 3.11 or newer.
+Requires Python 3.12 or newer (numpy 2.5 needs it).
 
 ```bash
 git clone https://github.com/hoang227/kiva-stall-predictor.git && cd kiva-stall-predictor
@@ -83,7 +83,30 @@ Validation PR-AUC (Jan–Jun 2016) and test scores (Jul 2016 – May 2017). Prec
 
 \* Boosted trees beat the other model types on validation. Among its versions, the plain one was kept after test scores were seen, so its test score is slightly optimistic. The other models were tested once.
 
-Recreate: run each notebook in `notebooks/` (commands in the report's Appendix A); each writes `results/<name>.json`. Then `from kit.evaluate import results_table; results_table("test")` rebuilds this table.
+Recreate: run each notebook in `notebooks/` (commands below); each writes `results/<name>.json`. Then `from kit.evaluate import results_table; results_table("test")` rebuilds this table.
+
+## Reproduce every result
+
+Run from the repo folder with the venv active. Prefix each notebook with `jupyter nbconvert --execute --to notebook --inplace`.
+
+| Step | Command | Time / note |
+|---|---|---|
+| Self-check | `python -m kit.evaluate` | prints "evaluate.py self-check passed" |
+| Baselines | `notebooks/baselines-hoang.ipynb` | ~15 s. Run first |
+| Logistic regression | `notebooks/logreg-hoang.ipynb` | ~2 min |
+| SVM | `notebooks/svm-bhuvin.ipynb` | ~15–20 min |
+| k-NN | `notebooks/knn-krishna.ipynb` | ~15 min (neighbour search is the slow part) |
+| K-means | `notebooks/kmeans-niha.ipynb` | ~1 min |
+| Random forest | `notebooks/randomforest_Shribhakti.ipynb` | ~50 min grid (was run on Google Colab) |
+| Boosted trees | `notebooks/gbdt-guosheng.ipynb` | ~3 min; leave `KIVA_GBDT_REPLAY_FITS` unset; expect 975 rounds, val 0.4178, test 0.3686 |
+| Boosted-trees fine-tuning | `python deploy/tune_gbdt.py` | 30–60 min; writes `results/gbdt-tuning.csv`, `deploy/final_params.json` |
+| Deployed model | `python deploy/train_final.py; python deploy/check_model.py; python deploy/make_dashboard_data.py` | a few minutes |
+| Docker / Kubernetes | see [deploy/README.md](deploy/README.md) | |
+| Report figures | `python report/make_figures.py` | seconds; writes `report/figs/` |
+| Bias audit | `python report/bias_audit.py` | ~3 min; writes `results/bias-*.csv` |
+| Monthly chart | `python report/monthly_scores.py; python report/plot_monthly.py` | ~15–30 min (k-NN refit is the slow part) |
+
+**Seeds:** `SEED = 42` in `kit/data.py`; the SVM ensemble uses seeds 42, 1, 2, 3, 4. **Hardware:** the loaded data needs about 1.5 GB of memory. Runs were done on team laptops and Google Colab (random forest); final-model timings are from an Apple M2 Pro (10 cores, 32 GB RAM). Different numpy versions or hardware can change the last digits of a score.
 
 ## Deployment
 
