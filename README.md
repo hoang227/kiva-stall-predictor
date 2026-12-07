@@ -87,7 +87,7 @@ Recreate: run each notebook in `notebooks/` (commands in the report's Appendix A
 
 ## Deployment
 
-The boosted-trees model runs as a FastAPI service with a dashboard, in Docker and on Kubernetes. See [deploy/README.md](deploy/README.md).
+The boosted-trees model runs as a FastAPI service with a dashboard, in Docker and on Kubernetes. See [deploy/README.md](deploy/README.md); what we would monitor once live is in [deploy/MONITORING.md](deploy/MONITORING.md).
 
 ## Layout
 
@@ -95,8 +95,11 @@ The boosted-trees model runs as a FastAPI service with a dashboard, in Docker an
 kit/data.py        load, clean, encode, split            (shared; Hoang edits)
 kit/evaluate.py    score(), save_result(), results_table() (shared; Hoang edits)
 notebooks/         TEMPLATE.ipynb + one notebook per model per member
-results/           one JSON per model + figures
-deploy/            final model training, FastAPI service, dashboard, Dockerfile, Kubernetes files
+results/           one JSON per model, bias audit tables, monthly scores + figures
+report/            final report PDF, make_figures.py (figures 1-9), bias_audit.py (section 5.4),
+                   monthly_scores.py + plot_monthly.py (monthly chart, slide 18)
+deploy/            final model training, FastAPI service, dashboard, Dockerfile, Kubernetes files,
+                   MONITORING.md (what to watch once live)
 GUIDE.md           how team members use the kit
 data/              raw CSVs (git-ignored)
 ```
